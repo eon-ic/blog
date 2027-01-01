@@ -41,7 +41,7 @@ function go(slug: string) {
 function onKey(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
-    open.value ? (open.value = false) : show()
+    if (open.value) { open.value = false } else { show() }
   } else if (!open.value) return
   else if (e.key === 'Escape') open.value = false
   else if (e.key === 'ArrowDown') {
@@ -50,8 +50,9 @@ function onKey(e: KeyboardEvent) {
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
     active.value = Math.max(active.value - 1, 0)
-  } else if (e.key === 'Enter' && results.value[active.value]) {
-    go(results.value[active.value].slug)
+  } else if (e.key === 'Enter') {
+    const r = results.value[active.value]
+    if (r) go(r.slug)
   }
 }
 
@@ -71,14 +72,8 @@ defineExpose({ show })
           <kbd>ESC</kbd>
         </div>
         <div class="list">
-          <button
-            v-for="(p, i) in results"
-            :key="p.slug"
-            class="item"
-            :class="{ active: i === active }"
-            @mouseenter="active = i"
-            @click="go(p.slug)"
-          >
+          <button v-for="(p, i) in results" :key="p.slug" class="item" :class="{ active: i === active }"
+            @mouseenter="active = i" @click="go(p.slug)">
             <span class="item-title">{{ p.title }}</span>
             <span class="item-meta">{{ p.date }} · {{ p.tags.join(' / ') }}</span>
           </button>
@@ -100,6 +95,7 @@ defineExpose({ show })
   padding: 12vh 16px 16px;
   z-index: 50;
 }
+
 .modal {
   width: 100%;
   max-width: 560px;
@@ -109,6 +105,7 @@ defineExpose({ show })
   overflow: hidden;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
 }
+
 .input-row {
   display: flex;
   align-items: center;
@@ -117,6 +114,7 @@ defineExpose({ show })
   border-bottom: 1px solid var(--border);
   color: var(--muted);
 }
+
 .input-row input {
   flex: 1;
   border: none;
@@ -125,6 +123,7 @@ defineExpose({ show })
   color: var(--text);
   font-size: 16px;
 }
+
 .input-row kbd {
   font-size: 11px;
   border: 1px solid var(--border);
@@ -132,11 +131,13 @@ defineExpose({ show })
   padding: 2px 6px;
   color: var(--faint);
 }
+
 .list {
   max-height: 50vh;
   overflow-y: auto;
   padding: 8px;
 }
+
 .item {
   display: flex;
   flex-direction: column;
@@ -151,17 +152,21 @@ defineExpose({ show })
   cursor: pointer;
   color: var(--text);
 }
+
 .item.active {
   background: var(--accent-soft);
 }
+
 .item-title {
   font-size: 15px;
   font-weight: 600;
 }
+
 .item-meta {
   font-size: 12px;
   color: var(--muted);
 }
+
 .empty {
   text-align: center;
   color: var(--muted);

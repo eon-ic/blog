@@ -27,7 +27,7 @@ function parse(raw: string, slug: string): Project {
       const i = line.indexOf(':')
       if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim()
     }
-    body = match[2]!
+    body = match[2] ?? raw
   }
   return {
     slug,
